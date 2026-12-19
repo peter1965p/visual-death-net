@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>VDN Vorschau: Pillen-Tabs und Kometen-Logo</title>
+<style>
+  body { margin: 0; background: #1a1c22; color: #e7e8ec; font: 14px "Noto Sans", system-ui, sans-serif; }
+  .fenster { margin: 24px; border: 1px solid #383b47; border-radius: 12px; overflow: hidden; }
+  .tabs { display: flex; gap: 6px; align-items: center; padding: 8px 10px 4px; background: #14161e; }
+  .tab { display: flex; align-items: center; gap: 8px; width: 210px; height: 30px; padding: 0 14px; border-radius: 15px; color: #9a9eab; }
+  .tab.aktiv { background: #23262f; color: #e7e8ec; box-shadow: 0 0 0 1.5px #f5a623; }
+  .tab b { color: #f5a623; }
+  .tab span:last-child { margin-left: auto; }
+  .leiste { display: flex; align-items: center; gap: 16px; padding: 7px 10px; background: #23262f; }
+  .adresse { flex: 1; height: 30px; line-height: 30px; padding: 0 16px; border-radius: 16px; background: #14161e; color: #9a9eab; }
+  canvas { display: block; }
+  .gross { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 36px; }
+  button { background: #23262f; color: #e7e8ec; border: 1px solid #383b47; border-radius: 8px; padding: 8px 18px; font: inherit; cursor: pointer; }
+  p { color: #9a9eab; margin: 0; }
+</style>
+<div class="fenster">
+  <div class="tabs">
+    <div class="tab aktiv"><b>N</b><span>Neuer Tab</span><span>✕</span></div>
+    <div class="tab"><b>P</b><span>Plexora</span><span>✕</span></div>
+    <div class="tab"><b>G</b><span>GitHub</span><span>✕</span></div>
+    <span>+</span>
+  </div>
+  <div class="leiste">
+    <span>←</span><span>→</span><span>⟳</span>
+    <div class="adresse">plexora.eu</div>
+    <span>⧉</span><span>⋮</span>
+    <canvas id="klein" width="34" height="34"></canvas>
+  </div>
+  <div class="gross">
+    <canvas id="gross" width="264" height="264"></canvas>
+    <button id="knopf">Laden stoppen</button>
+    <p>Nachbau zur Ansicht – der Browser selbst ist noch nicht kompiliert.</p>
+  </div>
+</div>
+<script>
+// Gleiche Maße und Bahnen wie gabel/dateien/.../vdn_komet.cc
+const ORANGE = '#f5a623';
+function zeichen(c) {
+  c.fillStyle = '#0d0f17'; c.beginPath(); c.roundRect(6, 6, 244, 244, 62); c.fill();
+  c.lineCap = 'round';
+  c.strokeStyle = '#5aa0e6'; c.lineWidth = 10; c.beginPath(); c.arc(128, 128, 86, 0, 7); c.stroke();
+  c.strokeStyle = 'rgba(245,166,35,.45)'; c.lineWidth = 11;
+  c.stroke(new Path2D('M25 152C41 122 116 87 186 80C213 77 231 82 232 93'));
+  c.fillStyle = ORANGE; c.fill(new Path2D('M78 186V70H106L154 137V70H180V186H152L104 119V186Z'));
+  c.strokeStyle = ORANGE; c.lineWidth = 12;
+  c.stroke(new Path2D('M232 93C234 123 164 166 92 178C49 185 18 172 25 152'));
+  c.fillStyle = '#0d0f17'; c.beginPath(); c.arc(208, 128, 20, 0, 7); c.fill();
+  c.fillStyle = '#9fd36b'; c.beginPath(); c.arc(208, 128, 15, 0, 7); c.fill();
+}
+function kometen(c, sekunden) {
+  for (const [x0, y0, verzug] of [[-40, 6, 0], [30, -20, .6], [-55, 44, 1.3], [-10, -30, 1.8]]) {
+    let t = sekunden - verzug;
+    if (t < 0) continue;
+    const teil = (t % 2.4) / 2.4;
+    const deckung = teil < .15 ? teil / .15 : teil < .7 ? 1 - .1 * (teil - .15) / .55 : .9 * (1 - teil) / .3;
+    const x = x0 + 27 + 130 * teil, y = y0 + 1.5 + 91 * teil;
+    const g = c.createLinearGradient(x - 22.1, y - 15.5, x + 22.1, y + 15.5);
+    g.addColorStop(0, 'rgba(245,166,35,0)');
+    g.addColorStop(.6, `rgba(245,166,35,${deckung})`);
+    g.addColorStop(1, `rgba(255,255,255,${deckung})`);
+    c.strokeStyle = g; c.lineWidth = 7; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x - 22.1, y - 15.5); c.lineTo(x + 22.1, y + 15.5); c.stroke();
+  }
+}
+let beginn = performance.now(), laedt = true;
+function bild(jetzt) {
+  for (const id of ['klein', 'gross']) {
+    const leinwand = document.getElementById(id), c = leinwand.getContext('2d'), kante = leinwand.width;
+    c.clearRect(0, 0, kante, kante);
+    c.save(); c.scale(kante / 256, kante / 256); zeichen(c); c.restore();
+    if (laedt) {
+      c.save(); c.scale(kante / 132, kante / 132);
+      c.beginPath(); c.roundRect(3, 3, 126, 126, 30); c.clip();
+      kometen(c, (jetzt - beginn) / 1000);
+      c.restore();
+    }
+  }
+  requestAnimationFrame(bild);
+}
+requestAnimationFrame(bild);
+document.getElementById('knopf').onclick = e => {
+  laedt = !laedt; beginn = performance.now();
+  e.target.textContent = laedt ? 'Laden stoppen' : 'Seite laden';
+};
+</script>
+</html>
