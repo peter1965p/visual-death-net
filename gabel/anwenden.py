@@ -140,7 +140,83 @@ def branding(text):
     return text
 
 
+TOOLBAR = "chrome/browser/ui/views/toolbar/"
+
+
+def stellen(datei, *paare):
+    """Liefert eine Änderung aus (Fundstelle, Ersatz)-Paaren."""
+    def aendern(text):
+        for alt, neu in paare:
+            text = einmal(text, alt, neu, datei)
+        return text
+    return aendern
+
+
+def komet():
+    """Das Logo oben rechts, das beim Laden seine Kometen fliegen lässt."""
+    build = TOOLBAR + "BUILD.gn"
+    kopf = TOOLBAR + "toolbar_view.h"
+    rumpf = TOOLBAR + "toolbar_view.cc"
+    fenster = "chrome/browser/ui/views/frame/browser_view.cc"
+    return {
+        build: stellen(
+            build,
+            ('    "toolbar_view.h",\n', '    "toolbar_view.h",\n    "vdn_komet.h",  # VDN:\n'),
+            ('    "toolbar_view.cc",\n', '    "toolbar_view.cc",\n    "vdn_komet.cc",\n'),
+        ),
+        kopf: stellen(
+            kopf,
+            ("class OverflowButton;\n", "class OverflowButton;\nclass VdnKomet;\n"),
+            ("  void Update(content::WebContents* tab);\n",
+             "  void Update(content::WebContents* tab);\n\n"
+             "  // VDN: Kometen fliegen, solange der aktive Tab lädt.\n"
+             "  void SetVdnLaden(bool laedt);\n"),
+            ("  raw_ptr<BrowserAppMenuButton> app_menu_button_ = nullptr;\n",
+             "  raw_ptr<BrowserAppMenuButton> app_menu_button_ = nullptr;\n"
+             "  raw_ptr<VdnKomet> vdn_komet_ = nullptr;\n"),
+        ),
+        rumpf: stellen(
+            rumpf,
+            ('#include "chrome/browser/ui/views/toolbar/webui_toolbar_web_view.h"\n',
+             '#include "chrome/browser/ui/views/toolbar/vdn_komet.h"\n'
+             '#include "chrome/browser/ui/views/toolbar/webui_toolbar_web_view.h"\n'),
+            ("  LoadImages();\n\n  // Set the button icon based on the system state.",
+             "  // VDN: ganz rechts, wie früher.\n"
+             "  if (display_mode_ == DisplayMode::kNormal) {\n"
+             "    vdn_komet_ = AddChildView(std::make_unique<VdnKomet>());\n"
+             "  }\n\n"
+             "  LoadImages();\n\n  // Set the button icon based on the system state."),
+            ("void ToolbarView::InitLayout() {\n",
+             "void ToolbarView::SetVdnLaden(bool laedt) {\n"
+             "  if (vdn_komet_) {\n"
+             "    vdn_komet_->SetLaden(laedt);\n"
+             "  }\n"
+             "}\n\n"
+             "void ToolbarView::InitLayout() {\n"),
+        ),
+        fenster: stellen(
+            fenster,
+            ("    reload_button->ChangeMode(mode, force);\n  }\n}\n",
+             "    reload_button->ChangeMode(mode, force);\n  }\n"
+             "  // VDN: Kometen oben rechts.\n"
+             "  if (toolbar_) {\n"
+             "    toolbar_->SetVdnLaden(is_loading);\n"
+             "  }\n}\n"),
+        ),
+    }
+
+
+def neue_dateien(src):
+    """Eigene Quelldateien in den Baum legen."""
+    wurzel = VDN / "gabel" / "dateien"
+    for quelle in sorted(wurzel.rglob("*")):
+        if quelle.is_file():
+            shutil.copyfile(quelle, src / quelle.relative_to(wurzel))
+            print(f"neu: {quelle.relative_to(wurzel)}")
+
+
 AENDERUNGEN = {
+    **komet(),
     TABS: tabs,
     "tools/grit/grit/node/message.py": lambda t: grit_import(produktname(t)),
     "chrome/app/theme/chromium/BRANDING": branding,
@@ -190,6 +266,7 @@ def main(argv):
     for datei, text in neu.items():
         (src / datei).write_text(text, encoding="utf-8")
         print(f"angepasst: {datei}")
+    neue_dateien(src)
     print(f"Logos ersetzt: {logos(src)}")
 
 
