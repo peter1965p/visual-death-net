@@ -4,9 +4,6 @@ const STANDARD = [
   { name: "Claude", url: "https://claude.ai" },
   { name: "Päffgen IT", url: "https://www.paeffgen-it.de" },
   { name: "GitHub", url: "https://github.com/peter1965p" },
-  { name: "Proxmox", url: "https://192.168.178.210:8006" },
-  { name: "AdGuard", url: "http://192.168.178.212" },
-  { name: "Dashboard", url: "http://192.168.178.213" },
 ];
 const $ = (s) => document.querySelector(s);
 

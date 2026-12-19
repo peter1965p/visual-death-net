@@ -4,7 +4,7 @@ Browser auf **Chromium-Basis**. Weil der Motor ein ganz normales Chromium ist, l
 
 Teil der Visual-Death-Familie (Orange und Blau).
 
-## Was drin ist (0.1)
+## Was drin ist (0.2)
 
 - **Eigenes Profil** (`~/.config/visual-death-net`), getrennt von Chrome und Brave.
 - **Eigene Startseite** im Visual-Death-Look: Suche über die eingestellte Suchmaschine, Kacheln, die man selbst hinzufügt und entfernt.
@@ -43,8 +43,6 @@ Anderen Motor erzwingen: `VDNET_BROWSER=/pfad/zum/chromium vdnet`.
 python3 -m unittest discover -s tests
 ```
 
-MIT-Lizenz.
-
 ## Aus anderem Browser übernehmen
 
 Rechtsklick auf das VDN-Symbol → „Aus anderem Browser übernehmen“ (oder `vdnet --uebernehmen`). Holt Passwörter,
@@ -54,6 +52,14 @@ der alte Stand wird gesichert. Alles bleibt auf dem Rechner. Anmeldungen (Cookie
 ## Abgleich zwischen Rechnern
 
 Rechtsklick auf das VDN-Symbol → „Abgleich einrichten“: Ziel wählen (PlexCloud und/oder Proxmox) und ein Kennwort
-vergeben. Abgeglichen werden Passwörter, Lesezeichen und die Kacheln der Startseite, automatisch vor jedem Start und
+vergeben (für den S3-Speicher zusätzlich Adresse und Zugangsschlüssel). Abgeglichen werden Passwörter, Lesezeichen und die Kacheln der Startseite, automatisch vor jedem Start und
 über „Jetzt abgleichen“. Die Daten werden vor dem Verlassen des Rechners verschlüsselt. Gelöschtes wird nicht
 weitergereicht; Verlauf und Einstellungen bleiben auf dem Rechner.
+
+## Der eigene Browser (in Arbeit)
+
+`gabel/` baut aus dem Chromium-Quellcode ein eigenes Visual Death Net: runde Tabs mit orangem Rand, eigener Name und
+eigene Logos, und oben rechts das Logo, um das beim Laden die Kometen fliegen. `sh gabel/bauen.sh <src-Verzeichnis>`
+(Quellcode vorher mit depot_tools holen; der erste Build dauert viele Stunden). Noch nicht Teil eines Releases.
+
+MIT-Lizenz.

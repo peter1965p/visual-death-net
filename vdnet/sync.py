@@ -28,7 +28,6 @@ MARKE = b"VDNSYNC1"
 DATEI = "vdn-sync.vdn"
 EINDEUTIG = ("origin_url", "username_element", "username_value", "password_element", "signon_realm")
 PLEX_ORDNER = Path.home() / "Dokumente" / "Visual Death Net"
-GARAGE = ["http://192.168.178.218:3900"]
 BUCKET = "vdn-sync"
 MIN_KENNWORT = 10
 
@@ -121,6 +120,7 @@ class S3:
         letzter = OSError("keine Adresse eingetragen")
         for endpunkt in self.endpunkte:  # erst im Heimnetz, dann die Adresse von außen
             url, kopf = self.kopf(methode, endpunkt, daten, datetime.now(timezone.utc))
+            kopf["User-Agent"] = "VisualDeathNet"  # die Standardkennung von Python weist Cloudflare ab
             anfrage = urllib.request.Request(url, data=daten if methode == "PUT" else None, headers=kopf,
                                              method=methode)
             try:
@@ -342,14 +342,14 @@ def ablagen_bauen(e: dict) -> list:
     if "proxmox" in e.get("ablagen", []):
         kennung, _, geheimnis = geheim_lesen("s3").partition(":")
         if geheimnis:
-            liste.append(S3(e.get("endpunkte") or GARAGE, e.get("bucket") or BUCKET, kennung, geheimnis))
+            liste.append(S3(e.get("endpunkte") or [], e.get("bucket") or BUCKET, kennung, geheimnis))
     return liste
 
 
 def beim_start() -> None:
     """Vor dem Öffnen des Browsers abgleichen. Darf den Start nie verhindern."""
     e = einstellungen()
-    if not e or u.laeuft(PROFIL):
+    if not e.get("ablagen") or u.laeuft(PROFIL):
         return
     try:
         print("\n".join(abgleichen(ablagen_bauen(e), geheim_lesen("kennwort"))))
@@ -359,7 +359,7 @@ def beim_start() -> None:
 
 def einrichten() -> int:
     auswahl = u._haken("Wohin soll abgeglichen werden?",
-                       [("plexcloud", "PlexCloud (AWS)"), ("proxmox", "Proxmox (Garage, im Heimnetz)")], True)
+                       [("plexcloud", "PlexCloud (AWS)"), ("proxmox", "Proxmox / eigener S3-Speicher")], True)
     if not auswahl:
         return 0
     r = subprocess.run(["kdialog", "--title", "Visual Death Net – Abgleich", "--newpassword",
@@ -372,10 +372,17 @@ def einrichten() -> int:
     if len(kennwort) < MIN_KENNWORT:
         u._melden(f"Zu kurz – mindestens {MIN_KENNWORT} Zeichen. Nichts geändert.")
         return 1
-    e = {"ordner": str(PLEX_ORDNER), "endpunkte": GARAGE, "bucket": BUCKET, **einstellungen(), "ablagen": auswahl}
+    e = {"ordner": str(PLEX_ORDNER), "bucket": BUCKET, **einstellungen(), "ablagen": auswahl}
+    if "proxmox" in auswahl and not e.get("endpunkte"):
+        ok, text = u._dialog("--inputbox", "Adresse(n) des S3-Speichers, durch Leerzeichen getrennt:")
+        e["endpunkte"] = text.split()
+        if not ok or not all(a.startswith(("http://", "https://")) for a in e["endpunkte"]) or not e["endpunkte"]:
+            return 0
     if "proxmox" in auswahl and not geheim_lesen("s3"):
-        u._melden("Für den Proxmox fehlt der Zugangsschlüssel im Passwortspeicher.")
-        return 1
+        ok, kennung = u._dialog("--inputbox", "S3-Zugangsschlüssel (Key ID):")
+        r = subprocess.run(["kdialog", "--password", "Geheimer S3-Schlüssel:"], capture_output=True, text=True)
+        if not ok or r.returncode or not geheim_speichern("s3", f"{kennung}:{r.stdout.rstrip()}"):
+            return 0
     if not geheim_speichern("kennwort", kennwort):
         u._melden("Das Kennwort ließ sich nicht im Passwortspeicher ablegen.")
         return 1
@@ -387,7 +394,7 @@ def einrichten() -> int:
 
 def kommandozeile() -> int:
     e = einstellungen()
-    if not e:
+    if not e.get("ablagen"):
         return einrichten()
     u._melden("\n".join(abgleichen(ablagen_bauen(e), geheim_lesen("kennwort"))))
     return 0
