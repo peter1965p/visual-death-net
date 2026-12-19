@@ -1,7 +1,7 @@
 :root { --blau:#5aa0e6; --orange:#f5a623; --gruen:#9fd36b; --grund:#1a1c22; --karte:#232630; --rand:#383b47; --text:#e7e8ec; --dimm:#9a9eab; }
 * { box-sizing: border-box; }
 body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 50% -10%, #20263a 0%, var(--grund) 60%); color:var(--text); font: 15px/1.5 system-ui, "Noto Sans", sans-serif; }
-main { max-width: 860px; margin: 0 auto; padding: 14vh 24px 40px; text-align: center; }
+main { max-width: 860px; margin: 0 auto; padding: 8vh 24px 40px; text-align: center; }
 h1 { font-size: 40px; font-weight: 700; margin: 0 0 28px; letter-spacing: .3px; }
 h1 .b { color: var(--blau); } h1 .o { color: var(--orange); }
 #q { width: 100%; max-width: 620px; padding: 14px 20px; font-size: 17px; color: var(--text); background: #1d1f26; border: 1px solid var(--rand); border-radius: 26px; outline: none; }
@@ -20,3 +20,14 @@ button:hover { border-color: var(--blau); }
 #form { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 #form input { padding: 7px 12px; color: var(--text); background: #1d1f26; border: 1px solid var(--rand); border-radius: 10px; }
 [hidden] { display: none !important; }
+
+/* Logo mit Kometen – ein Gruß an die Browser der 90er */
+#stern { position: relative; width: 132px; height: 132px; margin: 0 auto 14px; border-radius: 30px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #26304f, #0d0f17 75%); }
+#stern img { position: relative; width: 100%; height: 100%; }
+#stern i { position: absolute; z-index: 1; width: 54px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--orange) 60%, #fff); transform: rotate(35deg); opacity: 0; animation: komet 2.4s linear infinite; pointer-events: none; }
+#stern i:nth-child(1) { top: 6px; left: -40px; }
+#stern i:nth-child(2) { top: -20px; left: 30px; animation-delay: .6s; }
+#stern i:nth-child(3) { top: 44px; left: -55px; animation-delay: 1.3s; }
+#stern i:nth-child(4) { top: -30px; left: -10px; animation-delay: 1.8s; }
+@keyframes komet { 0% { translate: 0 0; opacity: 0; } 15% { opacity: 1; } 70% { opacity: .9; } 100% { translate: 130px 91px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #stern i { animation: none; } }
