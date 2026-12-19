@@ -12,6 +12,10 @@ Teil der Visual-Death-Familie (Orange und Blau).
 - **Claude-Anbindung:** Der Start legt im Profil die Verbindung zum Claude-Programm an (Native-Messaging-Host von Claude Code). Beim allerersten Start öffnet sich die Seite der Erweiterung im Web Store – einmal „Hinzufügen“, danach aktualisiert sie sich selbst.
 - **Selbst-Update:** `vdnet --update` holt das neueste Release (Prüfsumme wird verglichen).
 
+## Geteilte Ansicht
+
+Rechtsklick auf einen Tab oder Link → geteilte Ansicht: zwei Seiten nebeneinander in einem Tab.
+
 ## So wenig Google wie möglich
 
 Abgeschaltet sind Sync, Absturzberichte, Übersetzer, Optimierungshinweise, Autofill-Abgleich mit Google und Google Cast. Addons aus dem Web Store aktualisieren sich weiter. Safe Browsing (Warnung vor Schadseiten) bleibt an und lässt sich in den Einstellungen abschalten. Die Suchmaschine bleibt, wie sie eingestellt ist (Standard: Google).

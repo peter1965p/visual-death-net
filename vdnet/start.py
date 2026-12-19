@@ -58,6 +58,7 @@ def kommando(browser: str, profil: Path = PROFIL, urls=(), erstes_mal: bool = Fa
     erweiterungen = ",".join(str(HIER / "erweiterungen" / n) for n in ERWEITERUNGEN)
     k = [browser, f"--user-data-dir={profil}", f"--class={KLASSE}", f"--load-extension={erweiterungen}",
          "--disable-features=" + ",".join(ABGESCHALTET), *OHNE_GOOGLE,
+         "--enable-features=SideBySide",  # geteilte Ansicht: zwei Seiten nebeneinander in einem Tab
          "--no-first-run", "--no-default-browser-check", "--ozone-platform-hint=auto"]
     urls = list(urls)
     if erstes_mal and not urls:
