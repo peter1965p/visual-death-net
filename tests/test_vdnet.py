@@ -24,7 +24,7 @@ class Starter(unittest.TestCase):
         k = start.kommando("/usr/bin/chromium", Path("/p"), ["https://a.de"], False)
         self.assertEqual(k[0], "/usr/bin/chromium")
         self.assertIn("--user-data-dir=/p", k)
-        self.assertIn("--class=VisualDeathNet", k)
+        self.assertIn("--class=visual-death-net", k)
         self.assertEqual(k[-1], "https://a.de")
         lade = next(a for a in k if a.startswith("--load-extension="))
         self.assertIn("startseite", lade)

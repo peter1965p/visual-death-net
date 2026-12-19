@@ -9,6 +9,8 @@ cd "$ORT" && exec python3 -m vdnet "\$@"
 EOF
 chmod +x "$HOME/.local/bin/vdnet"
 cp "$ORT/vdnet/icon.png" "$HOME/.local/share/icons/hicolor/256x256/apps/visual-death-net.png"
+mkdir -p "$HOME/.local/share/icons/hicolor/scalable/apps"
+cp "$ORT/vdnet/icon.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/visual-death-net.svg"
 cat > "$HOME/.local/share/applications/visual-death-net.desktop" <<EOF
 [Desktop Entry]
 Type=Application
@@ -20,9 +22,10 @@ Icon=visual-death-net
 Terminal=false
 Categories=Network;WebBrowser;
 MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
-StartupWMClass=VisualDeathNet
+StartupWMClass=visual-death-net
 StartupNotify=true
 EOF
+kbuildsycoca6 >/dev/null 2>&1 || true
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 echo "Fertig: vdnet starten oder im Menü „Visual Death Net“ wählen."
 python3 -m vdnet --info 2>/dev/null || true

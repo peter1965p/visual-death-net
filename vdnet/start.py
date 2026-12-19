@@ -19,7 +19,7 @@ ABGESCHALTET = [
     "NtpFooter",  # Fußzeile „Chromium anpassen“
     "Translate", "OptimizationHints", "AutofillServerCommunication", "MediaRouter",
 ]
-KLASSE = "VisualDeathNet"
+KLASSE = "visual-death-net"  # zugleich Name der .desktop-Datei: daran hängen Fenstername und Symbol
 BASIS = ("chromium", "google-chrome-stable", "google-chrome", "brave", "chrome")  # erste Wahl zuerst
 CLAUDE_ERWEITERUNG = "fcoeoabgfenejglbffodgkkbkcdhcgfn"
 CLAUDE_HOST = "com.anthropic.claude_code_browser_extension"
@@ -76,6 +76,7 @@ def starten(urls=()) -> int:
     marke = PROFIL / ".vdnet-gestartet"
     erstes_mal = not marke.exists()
     marke.touch()
+    os.environ["CHROME_DESKTOP"] = KLASSE + ".desktop"  # unter Wayland bildet Chromium daraus die Fensterkennung
     os.execv(browser, kommando(browser, PROFIL, urls, erstes_mal))
     return 0
 
