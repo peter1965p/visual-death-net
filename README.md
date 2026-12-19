@@ -50,3 +50,10 @@ MIT-Lizenz.
 Rechtsklick auf das VDN-Symbol → „Aus anderem Browser übernehmen“ (oder `vdnet --uebernehmen`). Holt Passwörter,
 Lesezeichen und Verlauf aus Chrome, Brave, Chromium und Firefox. Vor dem Schreiben gibt es eine Vorschau mit Anzahlen,
 der alte Stand wird gesichert. Alles bleibt auf dem Rechner. Anmeldungen (Cookies) und Addons werden nicht übernommen.
+
+## Abgleich zwischen Rechnern
+
+Rechtsklick auf das VDN-Symbol → „Abgleich einrichten“: Ziel wählen (PlexCloud und/oder Proxmox) und ein Kennwort
+vergeben. Abgeglichen werden Passwörter, Lesezeichen und die Kacheln der Startseite, automatisch vor jedem Start und
+über „Jetzt abgleichen“. Die Daten werden vor dem Verlassen des Rechners verschlüsselt. Gelöschtes wird nicht
+weitergereicht; Verlauf und Einstellungen bleiben auf dem Rechner.

@@ -312,14 +312,8 @@ def _chromium_lesezeichen(quelle: Quelle) -> dict:
     return ergebnis
 
 
-def lesezeichen(quelle: Quelle, ziel: Path, tmp: Path) -> str:
-    datei = ziel / "Bookmarks"
-    if datei.exists():
-        baum = json.loads(datei.read_text(encoding="utf-8"))
-    else:
-        baum = {"roots": {k: _ordner(*v) for k, v in FESTE_ORDNER.items()}, "version": 1}
-    herkunft = _firefox_lesezeichen(quelle, tmp) if quelle.firefox else _chromium_lesezeichen(quelle)
-
+def baum_mischen(baum: dict, herkunft: dict) -> int:
+    """Ergänzt im Baum, was in herkunft (je fester Ordner eine Liste) noch fehlt; liefert die Zahl neuer Adressen."""
     def hoechste(knoten: dict) -> int:
         return max([int(knoten.get("id", 0)), *map(hoechste, knoten.get("children", []))])
 
@@ -347,7 +341,19 @@ def lesezeichen(quelle: Quelle, ziel: Path, tmp: Path) -> str:
                 mischen(ordner, k.get("children", []))
 
     for schluessel, kinder in herkunft.items():
-        mischen(baum["roots"][schluessel], kinder)
+        mischen(baum["roots"].setdefault(schluessel, _ordner(*FESTE_ORDNER[schluessel])), kinder)
+    return neu
+
+
+def lesezeichen(quelle: Quelle, ziel: Path, tmp: Path) -> str:
+    datei = ziel / "Bookmarks"
+    if datei.exists():
+        baum = json.loads(datei.read_text(encoding="utf-8"))
+    else:
+        baum = {"roots": {k: _ordner(*v) for k, v in FESTE_ORDNER.items()}, "version": 1}
+    herkunft = _firefox_lesezeichen(quelle, tmp) if quelle.firefox else _chromium_lesezeichen(quelle)
+
+    neu = baum_mischen(baum, herkunft)
     baum.pop("checksum", None)
     datei.write_text(json.dumps(baum, ensure_ascii=False, indent=1), encoding="utf-8")
     return f"Lesezeichen: {neu} neu"

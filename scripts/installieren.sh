@@ -24,11 +24,19 @@ Categories=Network;WebBrowser;
 MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
 StartupWMClass=visual-death-net
 StartupNotify=true
-Actions=uebernehmen;
+Actions=uebernehmen;abgleich;einrichten;
 
 [Desktop Action uebernehmen]
 Name=Aus anderem Browser übernehmen
 Exec=$HOME/.local/bin/vdnet --uebernehmen
+
+[Desktop Action abgleich]
+Name=Jetzt abgleichen
+Exec=$HOME/.local/bin/vdnet --abgleich
+
+[Desktop Action einrichten]
+Name=Abgleich einrichten
+Exec=$HOME/.local/bin/vdnet --abgleich-einrichten
 EOF
 kbuildsycoca6 >/dev/null 2>&1 || true
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
