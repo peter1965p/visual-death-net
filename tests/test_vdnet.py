@@ -29,6 +29,10 @@ class Starter(unittest.TestCase):
         lade = next(a for a in k if a.startswith("--load-extension="))
         self.assertIn("startseite", lade)
         self.assertIn("design", lade)
+        aus = next(a for a in k if a.startswith("--disable-features="))
+        self.assertIn("DisableLoadExtensionCommandLineSwitch", aus)
+        self.assertIn("--disable-sync", k)
+        self.assertNotIn("--disable-background-networking", k)  # sonst keine Addon-Updates
         # beim ersten Start wird die Claude-Erweiterung angeboten, aber nie über eine gewünschte Adresse gelegt
         self.assertEqual(start.kommando("/b", Path("/p"), [], True)[-1], start.CLAUDE_SEITE)
         self.assertEqual(start.kommando("/b", Path("/p"), ["https://x.de"], True)[-1], "https://x.de")

@@ -12,6 +12,13 @@ from . import VERSION
 
 HIER = Path(__file__).resolve().parent
 PROFIL = Path(os.environ.get("VDNET_PROFIL") or Path.home() / ".config" / "visual-death-net")
+# So wenig Google wie möglich. Bewusst NICHT --disable-background-networking: sonst aktualisieren sich die Addons nicht mehr.
+OHNE_GOOGLE = ["--disable-sync", "--disable-breakpad", "--disable-domain-reliability", "--no-pings"]
+ABGESCHALTET = [
+    "DisableLoadExtensionCommandLineSwitch",  # Chrome ab 137 sperrt --load-extension sonst
+    "NtpFooter",  # Fußzeile „Chromium anpassen“
+    "Translate", "OptimizationHints", "AutofillServerCommunication", "MediaRouter",
+]
 KLASSE = "VisualDeathNet"
 BASIS = ("chromium", "google-chrome-stable", "google-chrome", "brave", "chrome")  # erste Wahl zuerst
 CLAUDE_ERWEITERUNG = "fcoeoabgfenejglbffodgkkbkcdhcgfn"
@@ -50,7 +57,7 @@ def claude_host_einrichten(profil: Path = PROFIL, host: Path | None = None) -> b
 def kommando(browser: str, profil: Path = PROFIL, urls=(), erstes_mal: bool = False) -> list[str]:
     erweiterungen = ",".join(str(HIER / "erweiterungen" / n) for n in ERWEITERUNGEN)
     k = [browser, f"--user-data-dir={profil}", f"--class={KLASSE}", f"--load-extension={erweiterungen}",
-         "--disable-features=DisableLoadExtensionCommandLineSwitch",  # Chrome ab 137 sperrt den Schalter sonst
+         "--disable-features=" + ",".join(ABGESCHALTET), *OHNE_GOOGLE,
          "--no-first-run", "--no-default-browser-check", "--ozone-platform-hint=auto"]
     urls = list(urls)
     if erstes_mal and not urls:

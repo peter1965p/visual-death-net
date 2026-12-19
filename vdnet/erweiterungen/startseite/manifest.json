@@ -4,6 +4,6 @@
   "version": "0.1.0",
   "description": "Neuer Tab im Look von Visual Death: Suche und eigene Kacheln",
   "chrome_url_overrides": { "newtab": "neu.html" },
-  "permissions": ["search", "storage"],
+  "permissions": ["storage"],
   "icons": { "128": "icon.png" }
 }
