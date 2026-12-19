@@ -1,0 +1,22 @@
+:root { --blau:#5aa0e6; --orange:#f5a623; --gruen:#9fd36b; --grund:#1a1c22; --karte:#232630; --rand:#383b47; --text:#e7e8ec; --dimm:#9a9eab; }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 50% -10%, #20263a 0%, var(--grund) 60%); color:var(--text); font: 15px/1.5 system-ui, "Noto Sans", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 14vh 24px 40px; text-align: center; }
+h1 { font-size: 40px; font-weight: 700; margin: 0 0 28px; letter-spacing: .3px; }
+h1 .b { color: var(--blau); } h1 .o { color: var(--orange); }
+#q { width: 100%; max-width: 620px; padding: 14px 20px; font-size: 17px; color: var(--text); background: #1d1f26; border: 1px solid var(--rand); border-radius: 26px; outline: none; }
+#q:focus { border-color: var(--blau); box-shadow: 0 0 0 3px rgba(90,160,230,.18); }
+#kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; margin: 44px 0 20px; }
+.kachel { position: relative; display: block; padding: 18px 10px 14px; background: var(--karte); border: 1px solid var(--rand); border-radius: 14px; color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+.kachel:hover { border-color: var(--orange); transform: translateY(-2px); }
+.kachel .p { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #14161e; background: var(--blau); }
+.kachel:nth-child(3n+2) .p { background: var(--orange); } .kachel:nth-child(3n) .p { background: var(--gruen); }
+.kachel .n { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kachel .x { position: absolute; top: 6px; right: 8px; display: none; border: 0; background: none; color: var(--dimm); cursor: pointer; font-size: 16px; }
+.kachel:hover .x { display: block; } .kachel .x:hover { color: var(--orange); }
+#bearbeiten { color: var(--dimm); }
+button { font: inherit; color: var(--text); background: #1d1f26; border: 1px solid var(--rand); border-radius: 10px; padding: 7px 14px; cursor: pointer; }
+button:hover { border-color: var(--blau); }
+#form { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+#form input { padding: 7px 12px; color: var(--text); background: #1d1f26; border: 1px solid var(--rand); border-radius: 10px; }
+[hidden] { display: none !important; }

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Neuer Tab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="neu.css"></head>
+<body>
+<main>
+  <h1><span class="b">Visual Death</span> <span class="o">Net</span></h1>
+  <form id="suche" autocomplete="off">
+    <input id="q" type="text" placeholder="Suchen oder Adresse eingeben" autofocus>
+  </form>
+  <section id="kacheln" aria-label="Kacheln"></section>
+  <div id="bearbeiten">
+    <button id="neu" type="button">＋ Kachel</button>
+    <form id="form" hidden>
+      <input id="name" placeholder="Name" maxlength="24" required>
+      <input id="adresse" placeholder="https://…" required>
+      <button>Hinzufügen</button>
+      <button id="abbruch" type="button">Abbrechen</button>
+    </form>
+  </div>
+</main>
+<script src="neu.js"></script>
+</body></html>

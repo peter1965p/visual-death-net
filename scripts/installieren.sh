@@ -1,0 +1,28 @@
+#!/bin/sh
+# Richtet Visual Death Net für den eigenen Benutzer ein (ohne Root): Startbefehl `vdnet`, Menüeintrag, Symbol.
+set -eu
+ORT="$(cd "$(dirname "$0")/.." && pwd)"
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/256x256/apps"
+cat > "$HOME/.local/bin/vdnet" <<EOF
+#!/bin/sh
+cd "$ORT" && exec python3 -m vdnet "\$@"
+EOF
+chmod +x "$HOME/.local/bin/vdnet"
+cp "$ORT/vdnet/icon.png" "$HOME/.local/share/icons/hicolor/256x256/apps/visual-death-net.png"
+cat > "$HOME/.local/share/applications/visual-death-net.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Visual Death Net
+GenericName=Webbrowser
+Comment=Browser auf Chromium-Basis mit Erweiterungen aus dem Chrome Web Store
+Exec=$HOME/.local/bin/vdnet %U
+Icon=visual-death-net
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=VisualDeathNet
+StartupNotify=true
+EOF
+update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
+echo "Fertig: vdnet starten oder im Menü „Visual Death Net“ wählen."
+python3 -m vdnet --info 2>/dev/null || true
