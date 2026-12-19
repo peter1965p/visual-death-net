@@ -54,6 +54,15 @@ def claude_host_einrichten(profil: Path = PROFIL, host: Path | None = None) -> b
     return True
 
 
+# Die Startprogramme von Arch setzen eigene Namen und Schalter. Wir nehmen den Motor direkt, damit VDN eigenständig bleibt.
+DIREKT = {"/usr/bin/chromium": "/usr/lib/chromium/chromium"}
+
+
+def motor_direkt(pfad: str, gibt_es=os.path.exists) -> str:
+    ziel = DIREKT.get(pfad)
+    return ziel if ziel and gibt_es(ziel) else pfad
+
+
 def kommando(browser: str, profil: Path = PROFIL, urls=(), erstes_mal: bool = False) -> list[str]:
     erweiterungen = ",".join(str(HIER / "erweiterungen" / n) for n in ERWEITERUNGEN)
     k = [browser, f"--user-data-dir={profil}", f"--class={KLASSE}", f"--load-extension={erweiterungen}",
@@ -77,7 +86,8 @@ def starten(urls=()) -> int:
     erstes_mal = not marke.exists()
     marke.touch()
     os.environ["CHROME_DESKTOP"] = KLASSE + ".desktop"  # unter Wayland bildet Chromium daraus die Fensterkennung
-    os.execv(browser, kommando(browser, PROFIL, urls, erstes_mal))
+    motor = motor_direkt(browser)
+    os.execv(motor, kommando(motor, PROFIL, urls, erstes_mal))
     return 0
 
 

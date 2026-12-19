@@ -20,6 +20,11 @@ class Starter(unittest.TestCase):
         self.assertEqual(start.browser_finden({"VDNET_BROWSER": "brave"}, da.get), "/usr/bin/brave")
         self.assertIsNone(start.browser_finden({}, lambda n: None))
 
+    def test_motor_ohne_fremdes_startprogramm(self):
+        self.assertEqual(start.motor_direkt("/usr/bin/chromium", lambda p: True), "/usr/lib/chromium/chromium")
+        self.assertEqual(start.motor_direkt("/usr/bin/chromium", lambda p: False), "/usr/bin/chromium")
+        self.assertEqual(start.motor_direkt("/usr/bin/brave", lambda p: True), "/usr/bin/brave")
+
     def test_kommando(self):
         k = start.kommando("/usr/bin/chromium", Path("/p"), ["https://a.de"], False)
         self.assertEqual(k[0], "/usr/bin/chromium")
