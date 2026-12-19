@@ -44,3 +44,9 @@ python3 -m unittest discover -s tests
 ```
 
 MIT-Lizenz.
+
+## Aus anderem Browser übernehmen
+
+Rechtsklick auf das VDN-Symbol → „Aus anderem Browser übernehmen“ (oder `vdnet --uebernehmen`). Holt Passwörter,
+Lesezeichen und Verlauf aus Chrome, Brave, Chromium und Firefox. Vor dem Schreiben gibt es eine Vorschau mit Anzahlen,
+der alte Stand wird gesichert. Alles bleibt auf dem Rechner. Anmeldungen (Cookies) und Addons werden nicht übernommen.

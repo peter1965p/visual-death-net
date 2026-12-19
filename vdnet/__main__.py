@@ -1,7 +1,7 @@
-"""Aufruf: vdnet [URL …] | vdnet --info | vdnet --update"""
+"""Aufruf: vdnet [URL …] | vdnet --info | vdnet --update | vdnet --uebernehmen"""
 import sys
 
-from . import start, update
+from . import start, uebernehmen, update
 
 
 def main(argv=None) -> int:
@@ -11,6 +11,8 @@ def main(argv=None) -> int:
         return 0
     if "--update" in a:
         return update.kommandozeile()
+    if "--uebernehmen" in a:
+        return uebernehmen.kommandozeile()
     return start.starten([x for x in a if not x.startswith("--")])
 
 

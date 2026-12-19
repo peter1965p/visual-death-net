@@ -24,6 +24,11 @@ Categories=Network;WebBrowser;
 MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
 StartupWMClass=visual-death-net
 StartupNotify=true
+Actions=uebernehmen;
+
+[Desktop Action uebernehmen]
+Name=Aus anderem Browser übernehmen
+Exec=$HOME/.local/bin/vdnet --uebernehmen
 EOF
 kbuildsycoca6 >/dev/null 2>&1 || true
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
