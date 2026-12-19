@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><style>
+:root{--blau:#5aa0e6;--orange:#f5a623;--gruen:#9fd36b;--grund:#10121a;--leiste:#171a26;--karte:#232738;--rand:#363c52;--text:#eceef4;--dimm:#939ab0}
+*{box-sizing:border-box;margin:0;padding:0}body{width:1600px;height:900px;background:var(--grund);color:var(--text);font:15px "Noto Sans",system-ui,sans-serif;overflow:hidden}
+.tabs{display:flex;align-items:center;gap:8px;height:58px;padding:0 14px;background:var(--grund)}
+.logo{width:36px;height:36px;margin-right:6px}
+.tab{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 14px;width:250px;border-radius:20px;background:var(--leiste);color:var(--dimm);border:1.5px solid transparent}
+.tab.an{background:var(--karte);color:var(--text);border-color:var(--orange);box-shadow:0 0 14px rgba(245,166,35,.28)}
+.pkt{width:20px;height:20px;border-radius:50%;background:var(--blau);color:#10121a;font-weight:800;font-size:12px;display:grid;place-items:center}
+.tab span{flex:1;white-space:nowrap}.x{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:var(--dimm)}
+.tab.an .x{background:rgba(255,255,255,.08);color:var(--text)}
+.plus{width:40px;height:40px;border-radius:50%;background:var(--leiste);display:grid;place-items:center;font-size:22px;color:var(--orange)}
+.fenster{margin-left:auto;display:flex;gap:10px}.fenster i{width:30px;height:30px;border-radius:50%;background:var(--leiste);display:grid;place-items:center;font-style:normal;color:var(--dimm)}
+.leiste{display:flex;align-items:center;gap:10px;height:60px;padding:0 14px;background:var(--leiste);border-radius:22px 22px 0 0}
+.k{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--karte);color:var(--text);font-size:18px}
+.adr{flex:1;height:42px;border-radius:21px;background:var(--grund);border:1.5px solid var(--rand);display:flex;align-items:center;padding:0 18px;color:var(--dimm);gap:10px}
+.adr b{color:var(--gruen)}
+.knopf{height:40px;padding:0 16px;border-radius:20px;background:var(--karte);display:flex;align-items:center;gap:8px}
+.knopf.o{background:var(--orange);color:#14161e;font-weight:700}
+.inhalt{display:grid;grid-template-columns:1fr 14px 1fr;height:782px;padding:12px 14px;background:var(--leiste)}
+.seite{border-radius:18px;background:radial-gradient(600px 300px at 50% 0,#222a45,#1a1c25 70%);border:1.5px solid var(--rand);position:relative;overflow:hidden}
+.seite.aktiv{border-color:var(--blau)}
+.griff{align-self:center;justify-self:center;width:6px;height:90px;border-radius:3px;background:var(--orange)}
+h1{text-align:center;margin-top:150px;font-size:40px}h1 .b{color:var(--blau)}h1 .o{color:var(--orange)}
+.such{margin:28px auto;width:520px;height:52px;border-radius:26px;border:1.5px solid var(--rand);background:#1d1f26;color:var(--dimm);display:flex;align-items:center;padding:0 22px}
+.kacheln{display:flex;justify-content:center;gap:14px;margin-top:24px}
+.kachel{width:110px;height:104px;border-radius:22px;background:var(--karte);border:1px solid var(--rand);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:13px}
+.kachel i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#14161e;background:var(--blau);font-size:19px}
+.kachel:nth-child(2) i{background:var(--orange)}.kachel:nth-child(3) i{background:var(--gruen)}
+.karte{margin:26px;border-radius:16px;background:var(--karte);padding:20px}
+.karte h2{font-size:17px;margin-bottom:14px}.zahl{font-size:28px;font-weight:800;color:var(--blau)}
+.fuss{position:absolute;right:16px;bottom:14px}
+</style>
+<div class="tabs"><img class="logo" src="entwurf-icon.svg">
+ <div class="tab an"><div class="pkt" style="background:var(--orange)">N</div><span>Neuer Tab</span><i class="x">×</i></div>
+ <div class="tab"><div class="pkt">P</div><span>Päffgen IT – Netz</span><i class="x">×</i></div>
+ <div class="tab"><div class="pkt" style="background:var(--gruen)">G</div><span>GitHub</span><i class="x">×</i></div>
+ <div class="plus">+</div><div class="fenster"><i>–</i><i>□</i><i>×</i></div></div>
+<div class="leiste"><div class="k">←</div><div class="k">→</div><div class="k">⟳</div>
+ <div class="adr"><b>●</b> Suchen oder Adresse eingeben</div>
+ <div class="knopf">◫ Teilen</div><div class="knopf o">✳ Claude</div><div class="k">⋮</div></div>
+<div class="inhalt">
+ <div class="seite aktiv"><h1><span class="b">Visual Death</span> <span class="o">Net</span></h1><div class="such">Suchen oder Adresse eingeben</div>
+  <div class="kacheln"><div class="kachel"><i>P</i>Plexora</div><div class="kachel"><i>P</i>Päffgen IT</div><div class="kachel"><i>G</i>GitHub</div><div class="kachel"><i>D</i>Dashboard</div></div>
+  <div class="fuss knopf">✎ Mein VDN</div></div>
+ <div class="griff"></div>
+ <div class="seite"><div class="karte"><h2>Internet &amp; LTE</h2><div class="zahl">15 Mbit/s</div></div><div class="karte" style="height:420px"><h2>Zweite Seite in der geteilten Ansicht</h2></div></div>
+</div>
