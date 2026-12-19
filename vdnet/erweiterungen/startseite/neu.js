@@ -1,4 +1,4 @@
-// Neuer Tab: Suche über DuckDuckGo, Kacheln im Browser gespeichert (chrome.storage.local).
+// Neuer Tab: Suche über die eingestellte Suchmaschine, Kacheln im Browser gespeichert (chrome.storage.local).
 const STANDARD = [
   { name: "Plexora", url: "https://app.plexora.eu" },
   { name: "Claude", url: "https://claude.ai" },
@@ -8,7 +8,6 @@ const STANDARD = [
   { name: "AdGuard", url: "http://192.168.178.212" },
   { name: "Dashboard", url: "http://192.168.178.213" },
 ];
-const SUCHE = "https://duckduckgo.com/?q=";
 const $ = (s) => document.querySelector(s);
 
 function alsAdresse(text) {
@@ -23,7 +22,9 @@ $("#suche").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = $("#q").value.trim();
   if (!text) return;
-  location.href = alsAdresse(text) || SUCHE + encodeURIComponent(text);
+  const adresse = alsAdresse(text);
+  if (adresse) location.href = adresse;
+  else chrome.search.query({ text, disposition: "CURRENT_TAB" });
 });
 
 async function laden() {

@@ -7,14 +7,14 @@ Teil der Visual-Death-Familie (Orange und Blau).
 ## Was drin ist (0.1)
 
 - **Eigenes Profil** (`~/.config/visual-death-net`), getrennt von Chrome und Brave.
-- **Eigene Startseite** im Visual-Death-Look: Suche über DuckDuckGo, Kacheln, die man selbst hinzufügt und entfernt.
+- **Eigene Startseite** im Visual-Death-Look: Suche über die eingestellte Suchmaschine, Kacheln, die man selbst hinzufügt und entfernt.
 - **Eigenes Design** in Orange und Blau.
 - **Claude-Anbindung:** Der Start legt im Profil die Verbindung zum Claude-Programm an (Native-Messaging-Host von Claude Code). Beim allerersten Start öffnet sich die Seite der Erweiterung im Web Store – einmal „Hinzufügen“, danach aktualisiert sie sich selbst.
 - **Selbst-Update:** `vdnet --update` holt das neueste Release (Prüfsumme wird verglichen).
 
 ## So wenig Google wie möglich
 
-Abgeschaltet sind Sync, Absturzberichte, Übersetzer, Optimierungshinweise, Autofill-Abgleich mit Google und Google Cast. Addons aus dem Web Store aktualisieren sich weiter. Safe Browsing (Warnung vor Schadseiten) bleibt an und lässt sich in den Einstellungen abschalten. Die Suchmaschine der Adressleiste stellt man einmal selbst um (`chrome://settings/search`).
+Abgeschaltet sind Sync, Absturzberichte, Übersetzer, Optimierungshinweise, Autofill-Abgleich mit Google und Google Cast. Addons aus dem Web Store aktualisieren sich weiter. Safe Browsing (Warnung vor Schadseiten) bleibt an und lässt sich in den Einstellungen abschalten. Die Suchmaschine bleibt, wie sie eingestellt ist (Standard: Google).
 
 ## Einrichten
 
