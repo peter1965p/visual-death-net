@@ -9,3 +9,5 @@ proprietary_codecs = true
 ffmpeg_branding = "Chrome"
 use_official_google_api_keys = false
 treat_warnings_as_errors = false
+# Nur ein Linker zur Zeit: zwei mold-Läufe bei 13 GB RAM und Quelltext auf HDD blockieren sich gegenseitig
+concurrent_links = 1

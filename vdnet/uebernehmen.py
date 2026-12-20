@@ -174,6 +174,10 @@ def _einfuegen(db, tabelle: str, werte: dict) -> sqlite3.Cursor:
                       list(zeile.values()))
 
 
+def _hat_tabelle(datei: Path, tabelle: str) -> bool:
+    return bool(_zeilen(datei, f"SELECT 1 FROM sqlite_master WHERE type='table' AND name='{tabelle}'"))
+
+
 # ---------------------------------------------------------------- Passwörter
 
 def _chromium_logins(quelle: Quelle, tmp: Path, schluessel) -> tuple[list[dict], int]:
@@ -182,6 +186,10 @@ def _chromium_logins(quelle: Quelle, tmp: Path, schluessel) -> tuple[list[dict],
         datei = _abzug(quelle.ordner / name, tmp)
         if not datei:
             continue
+        notizen = {}
+        if _hat_tabelle(datei, "password_notes"):
+            for n in _zeilen(datei, "SELECT * FROM password_notes"):
+                notizen.setdefault(n["parent_id"], []).append(n)
         for z in _zeilen(datei, "SELECT * FROM logins"):
             if geheimnis is None:
                 geheimnis = schluessel(quelle.kwallet, quelle.dienst)
@@ -190,6 +198,11 @@ def _chromium_logins(quelle: Quelle, tmp: Path, schluessel) -> tuple[list[dict],
                 unlesbar += 1
                 continue
             z["password_value"] = klar
+            z["_notizen"] = []
+            for n in notizen.get(z.get("id"), []):
+                text = entschluesseln(n.get("value") or b"", geheimnis)
+                if text:
+                    z["_notizen"].append({**n, "value": text})
             zeilen.append(z)
     return zeilen, unlesbar
 
@@ -241,6 +254,8 @@ def _firefox_logins(quelle: Quelle, tmp: Path) -> tuple[list[dict], int]:
                 "password_element": e.get("passwordField") or "", "password_value": passwort.encode(),
                 "signon_realm": f"{seite}/{bereich or ''}", "scheme": 1 if bereich else 0,
                 "date_created": (e.get("timeCreated", 0) // 1000 + EPOCHE_1601) * 1_000_000,
+                "date_password_modified": ((e.get("timePasswordChanged") or e.get("timeCreated", 0)) // 1000
+                                           + EPOCHE_1601) * 1_000_000,
                 "blacklisted_by_user": 0,
             })
     finally:
@@ -248,22 +263,77 @@ def _firefox_logins(quelle: Quelle, tmp: Path) -> tuple[list[dict], int]:
     return zeilen, unlesbar
 
 
+def _paar(z: dict) -> tuple:
+    """Woran Dubletten erkannt werden: Seite und Benutzername. Die Feldnamen des Formulars zählen nicht,
+    denn die heißen in Firefox und Chrome oft verschieden."""
+    return (z["signon_realm"], z.get("username_value") or "", bool(z.get("blacklisted_by_user")))
+
+
+def _stand(z: dict) -> int:
+    return z.get("date_password_modified") or z.get("date_created") or 0
+
+
+def _nennen(paare: list[tuple]) -> str:
+    liste = [f"{seite.split('://', 1)[-1].rstrip('/')} ({name or 'ohne Benutzername'})" for seite, name, _ in paare]
+    mehr = f" und {len(liste) - 8} weitere" if len(liste) > 8 else ""
+    return ", ".join(liste[:8]) + mehr
+
+
 def passwoerter(quelle: Quelle, ziel: Path, tmp: Path, schluessel) -> str:
     datei = ziel / "Login Data"
     if not datei.exists():
         return "Passwörter: im VDN-Profil fehlt die Datenbank – VDN einmal starten und wieder schließen"
     eigenes = schluessel("Chromium", "chromium")
-    for z in _zeilen(datei, "SELECT password_value FROM logins"):
-        if entschluesseln(z["password_value"] or b"", eigenes) is None:
+    bestand: dict[tuple, list[dict]] = {}
+    for z in _zeilen(datei, "SELECT rowid AS _zeile, * FROM logins"):
+        klar = entschluesseln(z["password_value"] or b"", eigenes)
+        if klar is None:
             return "Passwörter: ABGEBROCHEN – der Schlüssel von VDN passt nicht zu den vorhandenen Einträgen"
+        z["password_value"] = klar
+        bestand.setdefault(_paar(z), []).append(z)
     zeilen, unlesbar = (_firefox_logins if quelle.firefox else
                         lambda q, t: _chromium_logins(q, t, schluessel))(quelle, tmp)
-    neu = 0
+    mit_notizen = _hat_tabelle(datei, "password_notes")
+    neu = gleich = 0
+    ersetzt, behalten = [], []
     with closing(sqlite3.connect(datei)) as db, db:
         for z in zeilen:
-            neu += _einfuegen(db, "logins", {**z, "password_value": verschluesseln(z["password_value"], eigenes)}).rowcount
-    text = f"Passwörter: {neu} neu, {len(zeilen) - neu} schon vorhanden"
-    return text + (f", {unlesbar} NICHT lesbar" if unlesbar else "")
+            paar = _paar(z)
+            vorhanden = bestand.get(paar, [])
+            if any(v["password_value"] == z["password_value"] for v in vorhanden):
+                gleich += 1
+            elif vorhanden:  # gleiche Anmeldung, anderes Passwort: das zuletzt geänderte gilt
+                if _stand(z) <= max(map(_stand, vorhanden)):
+                    behalten.append(paar)
+                    continue
+                for v in vorhanden:
+                    db.execute("UPDATE logins SET password_value = ? WHERE rowid = ?",
+                               (verschluesseln(z["password_value"], eigenes), v["_zeile"]))
+                    if "date_password_modified" in v:
+                        db.execute("UPDATE logins SET date_password_modified = ? WHERE rowid = ?",
+                                   (_stand(z), v["_zeile"]))
+                    v.update(password_value=z["password_value"], date_password_modified=_stand(z))
+                ersetzt.append(paar)
+            else:
+                eingefuegt = _einfuegen(db, "logins",
+                                        {**z, "password_value": verschluesseln(z["password_value"], eigenes)})
+                if not eingefuegt.rowcount:
+                    gleich += 1
+                    continue
+                neu += 1
+                bestand[paar] = [{**z, "_zeile": eingefuegt.lastrowid}]
+                if mit_notizen:
+                    for n in z.get("_notizen", []):
+                        _einfuegen(db, "password_notes", {**n, "parent_id": eingefuegt.lastrowid,
+                                                          "value": verschluesseln(n["value"], eigenes)})
+    text = f"Passwörter: {neu} neu, {gleich} doppelt (nur einmal übernommen)"
+    if unlesbar:
+        text += f", {unlesbar} NICHT lesbar"
+    if ersetzt:
+        text += f"\n    Abweichend, neueres Passwort übernommen: {_nennen(ersetzt)}"
+    if behalten:
+        text += f"\n    Abweichend, das in VDN ist neuer und bleibt: {_nennen(behalten)}"
+    return text
 
 
 # ---------------------------------------------------------------- Lesezeichen

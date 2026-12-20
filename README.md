@@ -46,7 +46,8 @@ python3 -m unittest discover -s tests
 ## Aus anderem Browser übernehmen
 
 Rechtsklick auf das VDN-Symbol → „Aus anderem Browser übernehmen“ (oder `vdnet --uebernehmen`). Holt Passwörter,
-Lesezeichen und Verlauf aus Chrome, Brave, Chromium und Firefox. Vor dem Schreiben gibt es eine Vorschau mit Anzahlen,
+Lesezeichen und Verlauf aus Chrome, Brave, Chromium und Firefox. Doppelte Anmeldungen (gleiche Seite und gleicher
+Benutzername) kommen nur einmal an; weicht das Passwort ab, gilt das zuletzt geänderte, und die Vorschau nennt die Seite. Vor dem Schreiben gibt es eine Vorschau mit Anzahlen,
 der alte Stand wird gesichert. Alles bleibt auf dem Rechner. Anmeldungen (Cookies) und Addons werden nicht übernommen.
 
 ## Abgleich zwischen Rechnern
