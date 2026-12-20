@@ -245,12 +245,35 @@ def neue_dateien(src):
                 print(f"neu: {quelle.relative_to(wurzel)}")
 
 
+VDN_SYMBOL = (
+    '<g id="chrome-product" viewBox="0 0 24 24"><!-- VDN: -->'
+    '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 1.8a8.2 8.2 0 1 1 0 16.4'
+    ' 8.2 8.2 0 0 1 0-16.4z"></path>'
+    '<path d="M8 16.5v-9h1.9l4.2 5.6V7.5H16v9h-1.9L9.9 10.9v5.6z"></path></g>'
+)
+
+
+def symbol(datei):
+    """Das Chrome-Ring-Symbol der Einstellungen wird das VDN-Symbol (Kugel mit N)."""
+    def aendern(text):
+        neu, n = re.subn(r'<g id="chrome-product"[^>]*>.*?</g>', lambda m: VDN_SYMBOL,
+                         text, flags=re.S)
+        if n == 0:
+            sys.exit(f"{datei}: kein chrome-product-Symbol gefunden")
+        return neu
+    return aendern
+
+
 AENDERUNGEN = {
     **komet(),
     TABS: tabs,
     "tools/grit/grit/node/message.py": lambda t: grit_import(produktname(t)),
     "chrome/app/theme/chromium/BRANDING": branding,
     "chrome/browser/resources/settings/about_page/about_page.html.ts": ueber_seite,
+    **{d: symbol(d) for d in (
+        "ui/webui/resources/cr_elements/icons.html.ts",
+        "chrome/browser/resources/settings/icons.html.ts",
+    )},
 }
 
 
