@@ -18,7 +18,7 @@ def main(argv=None) -> int:
     if "--abgleich-einrichten" in a:
         return sync.einrichten()
     sync.beim_start()
-    return start.starten([x for x in a if not x.startswith("--")])
+    return start.starten([x for x in a if not x.startswith("--") or x == "--restore-last-session"])
 
 
 if __name__ == "__main__":

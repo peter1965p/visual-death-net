@@ -20,6 +20,12 @@ class Starter(unittest.TestCase):
         self.assertEqual(start.browser_finden({"VDNET_BROWSER": "brave"}, da.get), "/usr/bin/brave")
         self.assertIsNone(start.browser_finden({}, lambda n: None))
 
+    def test_eigener_motor_geht_vor(self):
+        eigener = str(start.EIGENER_MOTOR)
+        da = {eigener: eigener, "chromium": "/usr/bin/chromium", "brave": "/usr/bin/brave"}
+        self.assertEqual(start.browser_finden({}, da.get), eigener)
+        self.assertEqual(start.browser_finden({"VDNET_BROWSER": "brave"}, da.get), "/usr/bin/brave")
+
     def test_motor_ohne_fremdes_startprogramm(self):
         self.assertEqual(start.motor_direkt("/usr/bin/chromium", lambda p: True), "/usr/lib/chromium/chromium")
         self.assertEqual(start.motor_direkt("/usr/bin/chromium", lambda p: False), "/usr/bin/chromium")
@@ -53,6 +59,41 @@ class Starter(unittest.TestCase):
             self.assertEqual(d["path"], str(host))
             self.assertEqual(d["allowed_origins"], [f"chrome-extension://{start.CLAUDE_ERWEITERUNG}/"])
             self.assertEqual(d["type"], "stdio")
+
+
+class Profilname(unittest.TestCase):
+    def _profil(self, t, name):
+        profil = Path(t)
+        (profil / "Default").mkdir()
+        (profil / "Local State").write_text(json.dumps({"profile": {"info_cache": {"Default": {"name": name}}}}))
+        (profil / "Default" / "Preferences").write_text(json.dumps({"profile": {"name": name}, "rest": 1}))
+        os.chmod(profil / "Local State", 0o600)
+        return profil
+
+    def _namen(self, profil):
+        a = json.loads((profil / "Local State").read_text())["profile"]["info_cache"]["Default"]["name"]
+        b = json.loads((profil / "Default" / "Preferences").read_text())
+        self.assertEqual(b["rest"], 1)
+        return a, b["profile"]["name"]
+
+    def test_alter_vorgabename_wird_ersetzt(self):
+        with tempfile.TemporaryDirectory() as t:
+            profil = self._profil(t, "Mein Chromium")
+            self.assertTrue(start.profilnamen_richten(profil))
+            self.assertEqual(self._namen(profil), ("Mein Visual Death Net",) * 2)
+            self.assertEqual((profil / "Local State").stat().st_mode & 0o777, 0o600)
+            self.assertFalse(start.profilnamen_richten(profil))
+
+    def test_eigener_name_und_laufender_browser_bleiben(self):
+        with tempfile.TemporaryDirectory() as t:
+            profil = self._profil(t, "Peter")
+            self.assertFalse(start.profilnamen_richten(profil))
+            self.assertEqual(self._namen(profil), ("Peter",) * 2)
+        with tempfile.TemporaryDirectory() as t:
+            profil = self._profil(t, "Mein Chromium")
+            os.symlink(f"rechner-mit-strich-{os.getpid()}", profil / "SingletonLock")
+            self.assertFalse(start.profilnamen_richten(profil))
+            self.assertEqual(self._namen(profil), ("Mein Chromium",) * 2)
 
 
 class Erweiterungen(unittest.TestCase):

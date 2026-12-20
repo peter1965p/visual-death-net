@@ -106,6 +106,28 @@ def tabs(text):
     )
 
 
+# Ganze Texte, die einen eigenen Namen bekommen (nur bei genauer Übereinstimmung).
+EIGENE_TEXTE = {
+    "Google und ich": "Visual Death und ich",
+    "You and Google": "You and Visual Death",
+    "KI in Chrome": "KI in Visual Death Net",
+    "AI in Chrome": "AI in Visual Death Net",
+}
+
+
+def ueber_seite(text):
+    """Zusatz hinter dem Namen auf der Seite „Über Visual Death Net“."""
+    alt = '<div class="product-title">$i18n{aboutProductTitle}</div>'
+    return einmal(
+        text,
+        alt,
+        '<!-- VDN: -->\n'
+        '    <div class="product-title">$i18n{aboutProductTitle}'
+        ' | Redefined by Peter P&auml;ffgen &copy; 2026</div>',
+        "about_page.html.ts",
+    )
+
+
 def produktname(text):
     """Ersetzt den Namen erst beim Packen: IDs und Übersetzungen bleiben gültig."""
     datei = "tools/grit/grit/node/message.py"
@@ -116,8 +138,9 @@ def produktname(text):
         "    message = self.ws_at_start + self.Translate(lang, gender) + self.ws_at_end\n"
         "    # VDN: eigener Name; Urhebervermerke und ChromiumOS bleiben stehen.\n"
         "    message = re.sub(\n"
-        "        r'\\bChromium\\b(?![ -]?(?:OS\\b|Authors|Autoren|[Oo]pen|[Pp]roje[ck]t))',\n"
+        "        r'\\bChromium\\b(?![ -]?(?:OS\\b|Authors|Autoren|[Oo]pen|[Pp]roje[ck]t)|</a>)',\n"
         "        'Visual Death Net', message)\n"
+        f"    message = {EIGENE_TEXTE!r}.get(message, message)\n"
         "    return util.Encode(message, encoding)\n",
         datei,
     )
@@ -206,13 +229,20 @@ def komet():
     }
 
 
+def schreiben_wenn_neu(ziel, inhalt):
+    if ziel.is_file() and ziel.read_bytes() == inhalt:
+        return False
+    ziel.write_bytes(inhalt)
+    return True
+
+
 def neue_dateien(src):
     """Eigene Quelldateien in den Baum legen."""
     wurzel = VDN / "gabel" / "dateien"
     for quelle in sorted(wurzel.rglob("*")):
         if quelle.is_file():
-            shutil.copyfile(quelle, src / quelle.relative_to(wurzel))
-            print(f"neu: {quelle.relative_to(wurzel)}")
+            if schreiben_wenn_neu(src / quelle.relative_to(wurzel), quelle.read_bytes()):
+                print(f"neu: {quelle.relative_to(wurzel)}")
 
 
 AENDERUNGEN = {
@@ -220,6 +250,7 @@ AENDERUNGEN = {
     TABS: tabs,
     "tools/grit/grit/node/message.py": lambda t: grit_import(produktname(t)),
     "chrome/app/theme/chromium/BRANDING": branding,
+    "chrome/browser/resources/settings/about_page/about_page.html.ts": ueber_seite,
 }
 
 
@@ -242,9 +273,10 @@ def logos(src):
         sys.exit("Keine Produktlogos gefunden")
     for bild in bilder:
         breite, hoehe = png_groesse(bild)
-        subprocess.run(["rsvg-convert", "-w", str(breite), "-h", str(hoehe),
-                        "-a", "-o", str(bild), str(svg)], check=True)
-    shutil.copyfile(svg, theme / "chromium" / "product_logo.svg")
+        png = subprocess.run(["rsvg-convert", "-w", str(breite), "-h", str(hoehe),
+                              "-a", str(svg)], check=True, capture_output=True).stdout
+        schreiben_wenn_neu(bild, png)
+    schreiben_wenn_neu(theme / "chromium" / "product_logo.svg", svg.read_bytes())
     return len(bilder)
 
 

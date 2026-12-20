@@ -27,13 +27,17 @@ CLAUDE_SEITE = f"https://chromewebstore.google.com/detail/{CLAUDE_ERWEITERUNG}"
 ERWEITERUNGEN = ("startseite", "design")
 
 
+# Der selbst gebaute Motor (gabel/), falls hier verknüpft. Er geht jedem fremden Chromium vor.
+EIGENER_MOTOR = Path.home() / ".local" / "share" / "visual-death-net" / "motor" / "chrome"
+
+
 def browser_finden(umgebung=None, suche=shutil.which) -> str | None:
-    """Pfad zum Chromium: VDNET_BROWSER, sonst der erste passende auf dem Rechner."""
+    """Pfad zum Chromium: VDNET_BROWSER, sonst der eigene Motor, sonst der erste passende auf dem Rechner."""
     umgebung = os.environ if umgebung is None else umgebung
     wunsch = umgebung.get("VDNET_BROWSER")
     if wunsch:
         return suche(wunsch)
-    for name in BASIS:
+    for name in (str(EIGENER_MOTOR), *BASIS):
         pfad = suche(name)
         if pfad:
             return pfad
@@ -75,6 +79,63 @@ def kommando(browser: str, profil: Path = PROFIL, urls=(), erstes_mal: bool = Fa
     return k + urls
 
 
+# Profile aus Zeiten des System-Chromiums tragen dessen Vorgabenamen gespeichert mit sich herum.
+ALTE_PROFILNAMEN = {"Mein Chromium": "Mein Visual Death Net", "Your Chromium": "Your Visual Death Net"}
+
+
+def profil_belegt(profil: Path) -> bool:
+    """Läuft schon ein Browser mit diesem Profil? Die Sperre ist ein Verweis „rechner-prozessnummer“."""
+    try:
+        os.kill(int(os.readlink(profil / "SingletonLock").rsplit("-", 1)[1]), 0)
+    except PermissionError:
+        return True
+    except (OSError, ValueError, IndexError):
+        return False
+    return True
+
+
+def _json_aendern(datei: Path, aendern) -> bool:
+    try:
+        daten = json.loads(datei.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not aendern(daten):
+        return False
+    neu = datei.with_name(datei.name + ".vdnet")
+    neu.write_text(json.dumps(daten, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    shutil.copymode(datei, neu)
+    os.replace(neu, datei)
+    return True
+
+
+def _umbenennen(eintrag) -> bool:
+    name = eintrag.get("name") if isinstance(eintrag, dict) else None
+    if name not in ALTE_PROFILNAMEN:
+        return False
+    eintrag["name"] = ALTE_PROFILNAMEN[name]
+    return True
+
+
+def profilnamen_richten(profil: Path = PROFIL) -> bool:
+    """Ersetzt den alten Vorgabenamen „Mein Chromium“. Selbst vergebene Namen bleiben, und bei laufendem Browser
+    wird nichts angefasst (er würde beim Beenden alles wieder überschreiben)."""
+    if profil_belegt(profil):
+        return False
+    ordner: list[str] = []
+
+    def in_local_state(daten) -> bool:
+        geaendert = False
+        for name, eintrag in daten.get("profile", {}).get("info_cache", {}).items():
+            ordner.append(name)
+            geaendert = _umbenennen(eintrag) or geaendert
+        return geaendert
+
+    geaendert = _json_aendern(profil / "Local State", in_local_state)
+    for name in ordner:
+        geaendert = _json_aendern(profil / name / "Preferences", lambda d: _umbenennen(d.get("profile"))) or geaendert
+    return geaendert
+
+
 def starten(urls=()) -> int:
     browser = browser_finden()
     if not browser:
@@ -82,6 +143,7 @@ def starten(urls=()) -> int:
         return 1
     PROFIL.mkdir(parents=True, exist_ok=True)
     claude_host_einrichten()
+    profilnamen_richten()
     marke = PROFIL / ".vdnet-gestartet"
     erstes_mal = not marke.exists()
     marke.touch()
