@@ -1,6 +1,7 @@
 """Startet Chromium als „Visual Death Net“: eigenes Profil, eigene Startseite, eigenes Design und die Anbindung für die
 Claude-Erweiterung (Native-Messaging-Host im Profil). Der Motor ist ein ganz normales Chromium, also laufen die
 Erweiterungen aus dem Chrome Web Store unverändert."""
+import hashlib
 import json
 import os
 import shutil
@@ -67,6 +68,16 @@ def motor_direkt(pfad: str, gibt_es=os.path.exists) -> str:
     return ziel if ziel and gibt_es(ziel) else pfad
 
 
+def erweiterungs_id(pfad: Path) -> str:
+    """Die Kennung einer entpackt geladenen Erweiterung: SHA-256 des Pfads, Ziffern a–p."""
+    h = hashlib.sha256(str(pfad).encode()).hexdigest()[:32]
+    return "".join(chr(ord("a") + int(z, 16)) for z in h)
+
+
+def startseite_url() -> str:
+    return f"chrome-extension://{erweiterungs_id(HIER / 'erweiterungen' / 'startseite')}/neu.html"
+
+
 def kommando(browser: str, profil: Path = PROFIL, urls=(), erstes_mal: bool = False) -> list[str]:
     erweiterungen = ",".join(str(HIER / "erweiterungen" / n) for n in ERWEITERUNGEN)
     k = [browser, f"--user-data-dir={profil}", f"--class={KLASSE}", f"--load-extension={erweiterungen}",
@@ -76,6 +87,9 @@ def kommando(browser: str, profil: Path = PROFIL, urls=(), erstes_mal: bool = Fa
     urls = list(urls)
     if erstes_mal and not urls:
         urls = [CLAUDE_SEITE]  # beim allerersten Start: gleich die Claude-Erweiterung anbieten
+    elif not [u for u in urls if not u.startswith("--")] and "--restore-last-session" not in urls:
+        # Ein leerer „Neuer Tab“ entsteht, bevor die Erweiterung geladen ist, und zeigte dann die Google-Seite.
+        urls.append(startseite_url())
     return k + urls
 
 
