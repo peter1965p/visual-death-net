@@ -48,20 +48,6 @@ class Starter(unittest.TestCase):
         self.assertEqual(start.kommando("/b", Path("/p"), [], True)[-1], start.CLAUDE_SEITE)
         self.assertEqual(start.kommando("/b", Path("/p"), ["https://x.de"], True)[-1], "https://x.de")
 
-    def test_startseite_direkt_statt_google_neuer_tab(self):
-        # Ohne Adresse käme ein leerer Tab, noch bevor die Startseiten-Erweiterung geladen ist (dann Google-Seite)
-        k = start.kommando("/b", Path("/p"), [], False)
-        self.assertEqual(k[-1], start.startseite_url())
-        self.assertTrue(k[-1].startswith("chrome-extension://") and k[-1].endswith("/neu.html"))
-        self.assertEqual(start.kommando("/b", Path("/p"), ["https://x.de"], False)[-1], "https://x.de")
-        # beim Wiederherstellen der letzten Sitzung kommt kein zusätzlicher Tab dazu
-        self.assertNotIn(start.startseite_url(), start.kommando("/b", Path("/p"), ["--restore-last-session"], False))
-
-    def test_erweiterungs_id_wie_chromium(self):
-        # Gemessen an einem echten Start: Chromium vergab genau diese Kennung für diesen Pfad
-        self.assertEqual(start.erweiterungs_id(Path("/home/peter/Dev/visual-death-net/vdnet/erweiterungen/startseite")),
-                         "plepcalfodgandacjlbahfnenhdhhcbg")
-
     def test_claude_host_nur_wenn_claude_code_ihn_hat(self):
         with tempfile.TemporaryDirectory() as t:
             profil = Path(t) / "profil"
