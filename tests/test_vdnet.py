@@ -48,6 +48,30 @@ class Starter(unittest.TestCase):
         self.assertEqual(start.kommando("/b", Path("/p"), [], True)[-1], start.CLAUDE_SEITE)
         self.assertEqual(start.kommando("/b", Path("/p"), ["https://x.de"], True)[-1], "https://x.de")
 
+    def test_standardprofil_neu_und_bestehend(self):
+        with tempfile.TemporaryDirectory() as d:
+            neu = Path(d) / "neu"
+            self.assertTrue(start.standardprofil_richten(neu))
+            p = json.loads((neu / "Default" / "Preferences").read_text())
+            self.assertEqual(p["session"]["restore_on_startup"], 4)
+            self.assertEqual(p["session"]["startup_urls"], [start.startseite_url()])
+            self.assertFalse(start.standardprofil_richten(neu))  # nur einmal pro Version
+            alt = Path(d) / "alt"
+            (alt / "Default").mkdir(parents=True)
+            (alt / "Default" / "Preferences").write_text(json.dumps({"session": {"x": 1}, "andere": 2}))
+            self.assertTrue(start.standardprofil_richten(alt))
+            p = json.loads((alt / "Default" / "Preferences").read_text())
+            self.assertEqual((p["session"]["x"], p["andere"], p["session"]["restore_on_startup"]), (1, 2, 4))
+            # spätere Änderungen des Nutzers bleiben
+            p["session"]["restore_on_startup"] = 1
+            (alt / "Default" / "Preferences").write_text(json.dumps(p))
+            self.assertFalse(start.standardprofil_richten(alt))
+            self.assertEqual(json.loads((alt / "Default" / "Preferences").read_text())["session"]["restore_on_startup"], 1)
+
+    def test_erweiterungs_id_wie_chromium(self):
+        self.assertEqual(start.erweiterungs_id(Path("/home/peter/Dev/visual-death-net/vdnet/erweiterungen/startseite")),
+                         "plepcalfodgandacjlbahfnenhdhhcbg")
+
     def test_claude_host_nur_wenn_claude_code_ihn_hat(self):
         with tempfile.TemporaryDirectory() as t:
             profil = Path(t) / "profil"

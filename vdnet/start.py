@@ -1,6 +1,7 @@
 """Startet Chromium als „Visual Death Net“: eigenes Profil, eigene Startseite, eigenes Design und die Anbindung für die
 Claude-Erweiterung (Native-Messaging-Host im Profil). Der Motor ist ein ganz normales Chromium, also laufen die
 Erweiterungen aus dem Chrome Web Store unverändert."""
+import hashlib
 import json
 import os
 import shutil
@@ -136,6 +137,57 @@ def profilnamen_richten(profil: Path = PROFIL) -> bool:
     return geaendert
 
 
+STANDARD_VERSION = 1  # erhöhen, wenn sich das Standardprofil ändert: es wird dann einmal neu angewendet
+
+
+def erweiterungs_id(pfad: Path) -> str:
+    """Die Kennung einer entpackt geladenen Erweiterung: SHA-256 des Pfads, Ziffern a–p."""
+    h = hashlib.sha256(str(pfad).encode()).hexdigest()[:32]
+    return "".join(chr(ord("a") + int(z, 16)) for z in h)
+
+
+def startseite_url() -> str:
+    return f"chrome-extension://{erweiterungs_id(HIER / 'erweiterungen' / 'startseite')}/neu.html"
+
+
+def standard_einstellungen() -> dict:
+    """Das Standardprofil von Visual Death Net: Start mit der eigenen Startseite statt der Google-Seite."""
+    return {
+        "session": {"restore_on_startup": 4, "startup_urls": [startseite_url()]},
+        "profile": {"name": "Mein Visual Death Net"},
+    }
+
+
+def _zusammen(ziel: dict, quelle: dict) -> None:
+    for k, v in quelle.items():
+        if isinstance(v, dict) and isinstance(ziel.get(k), dict):
+            _zusammen(ziel[k], v)
+        else:
+            ziel[k] = v
+
+
+def standardprofil_richten(profil: Path = PROFIL) -> bool:
+    """Legt das Standardprofil einmal pro Version über das Profil. Danach gehören die Einstellungen dem Nutzer.
+    Läuft der Browser, wird nichts angefasst."""
+    marke = profil / ".vdnet-standard"
+    try:
+        if int(marke.read_text().strip()) >= STANDARD_VERSION:
+            return False
+    except (OSError, ValueError):
+        pass
+    if profil_belegt(profil):
+        return False
+    pref = profil / "Default" / "Preferences"
+    if pref.exists():
+        if not _json_aendern(pref, lambda d: _zusammen(d, standard_einstellungen()) or True):
+            return False
+    else:
+        pref.parent.mkdir(parents=True, exist_ok=True)
+        pref.write_text(json.dumps(standard_einstellungen(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    marke.write_text(str(STANDARD_VERSION))
+    return True
+
+
 def starten(urls=()) -> int:
     browser = browser_finden()
     if not browser:
@@ -144,6 +196,7 @@ def starten(urls=()) -> int:
     PROFIL.mkdir(parents=True, exist_ok=True)
     claude_host_einrichten()
     profilnamen_richten()
+    standardprofil_richten()
     marke = PROFIL / ".vdnet-gestartet"
     erstes_mal = not marke.exists()
     marke.touch()
