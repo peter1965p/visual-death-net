@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Visual Death Net – Design",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Orange und Blau für Visual Death Net",
   "theme": {
     "colors": {
@@ -15,6 +15,7 @@
       "ntp_text": [231, 232, 236],
       "ntp_link": [90, 160, 230],
       "button_background": [245, 166, 35],
+      "toolbar_button_icon": [245, 166, 35],
       "omnibox_background": [20, 22, 30],
       "omnibox_text": [231, 232, 236]
     },
