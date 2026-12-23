@@ -209,3 +209,18 @@ class AutomatischesUpdate(unittest.TestCase):
     def test_nichts_neues_meldet_nichts(self):
         self.assertIsNone(self.lauf(pruefen_=lambda: None))
         self.assertEqual(self.gemeldet, [])
+
+
+class StartseiteDienst(unittest.TestCase):
+    """Der erste Tab darf beim Kaltstart nie mit der Erweiterungsadresse in der Adresszeile stehen bleiben."""
+
+    def setUp(self):
+        self.js = (start.HIER / "erweiterungen" / "startseite" / "start.js").read_text(encoding="utf-8")
+
+    def test_start_zieht_die_eigene_adresse_gerade(self):
+        self.assertIn("chrome.runtime.getURL(\"neu.html\")", self.js)
+        self.assertIn("nachholen(true)", self.js)
+
+    def test_eigene_adresse_wird_nur_beim_start_angefasst(self):
+        # der Aufruf beim bloßen Wecken des Dienstes bekommt den Zusatz nicht, sonst würde eine offene Startseite neu geladen
+        self.assertIn("\nnachholen();", self.js)
