@@ -6,7 +6,7 @@ async function nachholen() {
   for (const t of await chrome.tabs.query({})) {
     const url = t.url || t.pendingUrl || "";
     if (BROWSER_NTP.some((n) => url.startsWith(n))) {
-      chrome.tabs.update(t.id, { url: chrome.runtime.getURL("neu.html") });
+      chrome.tabs.update(t.id, { url: "chrome://newtab/" });  // jetzt sind wir geladen: der Neue Tab zeigt uns, die Adresszeile bleibt leer
     }
   }
 }
