@@ -10,7 +10,10 @@ h1 .b { color: var(--blau); } h1 .o { color: var(--orange); }
 .kachel { position: relative; display: block; padding: 18px 10px 14px; background: var(--karte); border: 1px solid var(--rand); border-radius: 14px; color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
 .kachel:hover { border-color: var(--orange); transform: translateY(-2px); }
 .kachel .p { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #14161e; background: var(--blau); }
-.kachel:nth-child(3n+2) .p { background: var(--orange); } .kachel:nth-child(3n) .p { background: var(--gruen); }
+.kachel .p.f1 { background: var(--orange); } .kachel .p.f2 { background: var(--gruen); }
+.kachel { cursor: grab; }
+.kachel.zieht { opacity: .35; transform: scale(.96); }
+.kachel.ziel { border-color: var(--orange); border-style: dashed; background: #262a38; }
 .kachel .n { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kachel .x { position: absolute; top: 6px; right: 8px; display: none; border: 0; background: none; color: var(--dimm); cursor: pointer; font-size: 16px; }
 .kachel:hover .x { display: block; } .kachel .x:hover { color: var(--orange); }

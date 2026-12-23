@@ -69,6 +69,14 @@ class Starter(unittest.TestCase):
             self.assertFalse(start.standardprofil_richten(alt))
             self.assertEqual(json.loads((alt / "Default" / "Preferences").read_text())["session"]["restore_on_startup"], 1)
 
+    def test_kacheln_verschiebbar_mit_fester_farbe(self):
+        js = (HIER / "erweiterungen" / "startseite" / "neu.js").read_text()
+        css = (HIER / "erweiterungen" / "startseite" / "neu.css").read_text()
+        for teil in ("a.draggable = true", "dragstart", "drop", "verschieben(", "kacheln: liste"):
+            self.assertIn(teil, js)
+        self.assertIn(".kachel .p.f1", css)  # Farbe hängt an der Kachel, nicht an der Position
+        self.assertNotIn(".kachel:nth-child", css)
+
     def test_erweiterungs_id_wie_chromium(self):
         self.assertEqual(start.erweiterungs_id(Path("/home/peter/Dev/visual-death-net/vdnet/erweiterungen/startseite")),
                          "plepcalfodgandacjlbahfnenhdhhcbg")
