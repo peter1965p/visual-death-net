@@ -69,17 +69,6 @@ class Starter(unittest.TestCase):
             self.assertFalse(start.standardprofil_richten(alt))
             self.assertEqual(json.loads((alt / "Default" / "Preferences").read_text())["session"]["restore_on_startup"], 1)
 
-    def test_kaltstart_zuerst_ohne_fenster(self):
-        gestartet, pausen = [], []
-        start.kaltstart("/b", Path("/nichtda"), zusatz=["--x"], warten=1.0,
-                        popen=lambda k, **kw: gestartet.append((k, kw)),
-                        schlafen=pausen.append)
-        k, kw = gestartet[0]
-        self.assertIn("--no-startup-window", k)  # kein Fenster, bevor die Erweiterungen geladen sind
-        self.assertIn("--x", k)
-        self.assertTrue(kw["start_new_session"])
-        self.assertEqual(pausen[-1], 1.0)  # danach noch die Wartezeit für die Erweiterungen
-
     def test_erweiterungs_id_wie_chromium(self):
         self.assertEqual(start.erweiterungs_id(Path("/home/peter/Dev/visual-death-net/vdnet/erweiterungen/startseite")),
                          "plepcalfodgandacjlbahfnenhdhhcbg")

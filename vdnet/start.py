@@ -7,7 +7,6 @@ import os
 import shutil
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 from . import VERSION
@@ -192,19 +191,6 @@ def standardprofil_richten(profil: Path = PROFIL) -> bool:
     return True
 
 
-def kaltstart(motor: str, profil: Path = PROFIL, zusatz=(), warten: float = 2.5, popen=subprocess.Popen,
-              schlafen=time.sleep) -> None:
-    """Startet den Browser zuerst ohne Fenster und wartet, bis die Erweiterungen geladen sind.
-    Sonst wird der erste Neue Tab aufgelöst, bevor unsere Startseite da ist, und zeigt die Seite von Google."""
-    popen(kommando(motor, profil) + ["--no-startup-window", *zusatz], start_new_session=True,
-          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(40):  # höchstens 10 Sekunden auf die Sperre warten
-        if profil_belegt(profil):
-            break
-        schlafen(0.25)
-    schlafen(warten)
-
-
 def starten(urls=()) -> int:
     browser = browser_finden()
     if not browser:
@@ -219,9 +205,6 @@ def starten(urls=()) -> int:
     marke.touch()
     os.environ["CHROME_DESKTOP"] = KLASSE + ".desktop"  # unter Wayland bildet Chromium daraus die Fensterkennung
     motor = motor_direkt(browser)
-    if not profil_belegt(PROFIL):
-        kaltstart(motor, PROFIL)
-        urls = urls or ("chrome://newtab/",)  # jetzt ist unsere Startseite da: der Neue Tab zeigt sie
     os.execv(motor, kommando(motor, PROFIL, urls, erstes_mal))
     return 0
 
