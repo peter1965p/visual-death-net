@@ -155,3 +155,57 @@ class Aktualisierung(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AutomatischesUpdate(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.profil = Path(self.d.name)
+        self.gemeldet, self.eingespielt = [], []
+        self.neu = {"version": "v9.9.9", "notizen": "", "paket": None, "summen": None}
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def lauf(self, **kw):
+        a = dict(profil=self.profil, pruefen_=lambda: self.neu, einspielen=self.eingespielt.append,
+                 melden=lambda t, x: self.gemeldet.append((t, x)), laeuft=lambda p: False)
+        a.update(kw)
+        return update.automatisch(**a)
+
+    def test_neues_release_wird_vor_dem_start_eingespielt_und_gemeldet(self):
+        self.assertEqual(self.lauf(), "v9.9.9")
+        self.assertEqual(self.eingespielt, [self.neu])
+        self.assertIn("9.9.9", self.gemeldet[0][1])
+
+    def test_hoechstens_einmal_am_tag(self):
+        self.lauf()
+        self.assertIsNone(self.lauf())
+        self.assertEqual(len(self.eingespielt), 1)
+        spaeter = lambda: __import__("time").time() + 2 * 24 * 3600
+        self.assertEqual(self.lauf(jetzt=spaeter), "v9.9.9")
+
+    def test_nichts_wenn_der_browser_laeuft(self):
+        self.assertIsNone(self.lauf(laeuft=lambda p: True))
+        self.assertEqual(self.eingespielt, [])
+
+    def test_ausschalter_datei_und_umgebung(self):
+        (self.profil / "kein-update").touch()
+        self.assertIsNone(self.lauf())
+        (self.profil / "kein-update").unlink()
+        os.environ["VDNET_KEIN_UPDATE"] = "1"
+        try:
+            self.assertIsNone(self.lauf())
+        finally:
+            del os.environ["VDNET_KEIN_UPDATE"]
+        self.assertEqual(self.eingespielt, [])
+
+    def test_fehler_verhindern_den_start_nie(self):
+        def kaputt():
+            raise OSError("kein Netz")
+        self.assertIsNone(self.lauf(pruefen_=kaputt))
+        self.assertTrue((self.profil / ".update-geprueft").exists())  # morgen wieder, nicht bei jedem Start
+
+    def test_nichts_neues_meldet_nichts(self):
+        self.assertIsNone(self.lauf(pruefen_=lambda: None))
+        self.assertEqual(self.gemeldet, [])

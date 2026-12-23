@@ -7,7 +7,9 @@ Release und schützt vor kaputten Downloads, nicht vor einem übernommenen GitHu
 import hashlib
 import io
 import json
+import os
 import sys
+import time
 import shutil
 import subprocess
 import tarfile
@@ -28,9 +30,9 @@ def nummer(text: str) -> tuple:
     return tuple(int(t) for t in "".join(c if c.isdigit() else " " for c in text).split())
 
 
-def laden(url: str) -> bytes:
+def laden(url: str, frist: int = 60) -> bytes:
     anfrage = urllib.request.Request(url, headers={"User-Agent": "VisualDeathNet"})
-    with urllib.request.urlopen(anfrage, timeout=60) as r:
+    with urllib.request.urlopen(anfrage, timeout=frist) as r:
         return r.read()
 
 
@@ -88,6 +90,49 @@ def aktualisieren(angaben: dict, ort: Path = ORT) -> None:
     if not angaben["paket"] or not angaben["summen"]:
         raise RuntimeError("Dem Release fehlt das Paket – nichts verändert.")
     paket_einspielen(laden(angaben["paket"]), laden(angaben["summen"]).decode(), ort)
+
+
+TAGESFRIST = 24 * 3600
+STARTFRIST = 5  # Sekunden: ein Start darf nie an GitHub hängen
+
+
+def _melden(titel: str, text: str) -> None:
+    try:
+        subprocess.run(["notify-send", "-a", "Visual Death Net", "-i", "visual-death-net", titel, text], timeout=10, check=False)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def automatisch(profil: Path | None = None, pruefen_=None, einspielen=None, jetzt=time.time, melden=_melden, laeuft=None) -> str | None:
+    """Beim Start höchstens einmal am Tag nachsehen und ein neues Release einspielen, bevor der Browser startet.
+
+    Nie während der Browser läuft (sonst würden ihm die Dateien unter den Füßen ausgetauscht), nie bei Netzfehlern
+    länger als STARTFRIST, nie bei eigenen Änderungen im Ordner. Ausschalten: Umgebungsvariable VDNET_KEIN_UPDATE
+    oder eine leere Datei „kein-update“ im Profilordner. Gibt die neue Version zurück, sonst None."""
+    from . import start
+    profil = profil or start.PROFIL
+    if os.environ.get("VDNET_KEIN_UPDATE") or (profil / "kein-update").exists():
+        return None
+    marke = profil / ".update-geprueft"
+    try:
+        if jetzt() - marke.stat().st_mtime < TAGESFRIST:
+            return None
+    except OSError:
+        pass
+    if (laeuft or start.profil_belegt)(profil):
+        return None
+    try:
+        profil.mkdir(parents=True, exist_ok=True)
+        marke.touch()  # auch bei Fehlern erst morgen wieder: kein Dauerwarten beim Start
+        neu = (pruefen_ or (lambda: pruefen(lambda u: laden(u, STARTFRIST))))()
+        if not neu:
+            return None
+        (einspielen or aktualisieren)(neu)
+    except Exception as e:  # noqa: BLE001 – der Browser soll in jedem Fall starten
+        print(f"Update übersprungen: {str(e)[:200]}", file=sys.stderr)
+        return None
+    melden("Visual Death Net aktualisiert", f"Version {neu['version'].lstrip('v')} ist jetzt aktiv.")
+    return neu["version"]
 
 
 def kommandozeile() -> int:
