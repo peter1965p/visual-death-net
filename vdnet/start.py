@@ -73,7 +73,8 @@ def kommando(browser: str, profil: Path = PROFIL, urls=(), erstes_mal: bool = Fa
     k = [browser, f"--user-data-dir={profil}", f"--class={KLASSE}", f"--load-extension={erweiterungen}",
          "--disable-features=" + ",".join(ABGESCHALTET), *OHNE_GOOGLE,
          "--enable-features=SideBySide",  # geteilte Ansicht: zwei Seiten nebeneinander in einem Tab
-         "--no-first-run", "--no-default-browser-check", "--ozone-platform-hint=auto"]
+         "--no-first-run", "--no-default-browser-check", "--ozone-platform-hint=auto",
+         "--disable-background-mode"]  # Schließen beendet den Browser wirklich (kein Systray-Eintrag, kein Hintergrundprozess)
     urls = list(urls)
     if erstes_mal and not urls:
         urls = [CLAUDE_SEITE]  # beim allerersten Start: gleich die Claude-Erweiterung anbieten

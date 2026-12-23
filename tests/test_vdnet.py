@@ -128,6 +128,9 @@ class Erweiterungen(unittest.TestCase):
             self.assertEqual(m["manifest_version"], 3)
             self.assertTrue(m["name"].startswith("Visual Death Net"))
         s = json.loads((HIER / "erweiterungen" / "startseite" / "manifest.json").read_text())
+        # Der Dienst holt den ersten Neuen Tab nach, der beim Start noch vor der Erweiterung aufgelöst wird
+        self.assertTrue((HIER / "erweiterungen" / "startseite" / s["background"]["service_worker"]).exists())
+        self.assertIn("tabs", s["permissions"])
         self.assertEqual(s["chrome_url_overrides"], {"newtab": "neu.html"})
         self.assertTrue((HIER / "erweiterungen" / "startseite" / "neu.html").is_file())
         self.assertNotIn("host_permissions", s)  # die Startseite braucht keinen Zugriff auf Webseiten
