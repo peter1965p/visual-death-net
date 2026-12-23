@@ -53,15 +53,16 @@ class Starter(unittest.TestCase):
             neu = Path(d) / "neu"
             self.assertTrue(start.standardprofil_richten(neu))
             p = json.loads((neu / "Default" / "Preferences").read_text())
-            self.assertEqual(p["session"]["restore_on_startup"], 4)
-            self.assertEqual(p["session"]["startup_urls"], [start.startseite_url()])
+            self.assertEqual(p["session"]["restore_on_startup"], 5)  # Neuer Tab = unsere Startseite
+            self.assertEqual(p["session"]["startup_urls"], [])  # keine feste Adresse (Erweiterung beim Start noch nicht geladen)
+            self.assertIs(p["browser"]["custom_chrome_frame"], False)  # Rahmen und Titelleiste vom System
             self.assertFalse(start.standardprofil_richten(neu))  # nur einmal pro Version
             alt = Path(d) / "alt"
             (alt / "Default").mkdir(parents=True)
             (alt / "Default" / "Preferences").write_text(json.dumps({"session": {"x": 1}, "andere": 2}))
             self.assertTrue(start.standardprofil_richten(alt))
             p = json.loads((alt / "Default" / "Preferences").read_text())
-            self.assertEqual((p["session"]["x"], p["andere"], p["session"]["restore_on_startup"]), (1, 2, 4))
+            self.assertEqual((p["session"]["x"], p["andere"], p["session"]["restore_on_startup"]), (1, 2, 5))
             # spätere Änderungen des Nutzers bleiben
             p["session"]["restore_on_startup"] = 1
             (alt / "Default" / "Preferences").write_text(json.dumps(p))

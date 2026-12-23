@@ -137,7 +137,7 @@ def profilnamen_richten(profil: Path = PROFIL) -> bool:
     return geaendert
 
 
-STANDARD_VERSION = 1  # erhöhen, wenn sich das Standardprofil ändert: es wird dann einmal neu angewendet
+STANDARD_VERSION = 3  # erhöhen, wenn sich das Standardprofil ändert: es wird dann einmal neu angewendet
 
 
 def erweiterungs_id(pfad: Path) -> str:
@@ -151,9 +151,12 @@ def startseite_url() -> str:
 
 
 def standard_einstellungen() -> dict:
-    """Das Standardprofil von Visual Death Net: Start mit der eigenen Startseite statt der Google-Seite."""
+    """Das Standardprofil von Visual Death Net: Start mit dem Neuen Tab (das ist unsere Startseite),
+    Fensterrahmen und Titelleiste vom System (unter Visual Death OS ist das die blau-orange Dekoration).
+    Keine feste Startadresse: die Erweiterungsseite wäre beim ersten Tab noch nicht geladen (ERR_BLOCKED_BY_CLIENT)."""
     return {
-        "session": {"restore_on_startup": 4, "startup_urls": [startseite_url()]},
+        "browser": {"custom_chrome_frame": False},
+        "session": {"restore_on_startup": 5, "startup_urls": []},
         "profile": {"name": "Mein Visual Death Net"},
     }
 

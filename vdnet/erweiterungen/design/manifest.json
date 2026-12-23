@@ -1,22 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Visual Death Net – Design",
-  "version": "0.2.2",
-  "description": "Orange und Blau für Visual Death Net",
+  "version": "0.2.3",
+  "description": "Die Farben von Visual Death OS: dunkles Cockpit-Grau, Blau, Orange",
   "theme": {
     "colors": {
-      "frame": [20, 22, 30],
-      "frame_inactive": [27, 30, 40],
-      "toolbar": [31, 34, 45],
+      "frame": [14, 21, 33],
+      "frame_inactive": [20, 22, 28],
+      "toolbar": [37, 40, 51],
       "tab_text": [231, 232, 236],
       "tab_background_text": [154, 158, 171],
       "bookmark_text": [231, 232, 236],
       "ntp_background": [26, 28, 34],
       "ntp_text": [231, 232, 236],
-      "ntp_link": [90, 160, 230],
+      "ntp_link": [85, 147, 211],
       "button_background": [245, 166, 35],
       "toolbar_button_icon": [245, 166, 35],
-      "omnibox_background": [20, 22, 30],
+      "omnibox_background": [26, 28, 34],
       "omnibox_text": [231, 232, 236]
     },
     "tints": { "buttons": [0.56, 0.33, 0.9] }
